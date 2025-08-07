@@ -27,7 +27,7 @@ declare const ngDevMode: boolean | undefined;
 
 export type ComputationFn<S, D> = (source: S, previous?: {source: S; value: D}) => D;
 
-export interface LinkedSignalNode<S, D> extends ReactiveNode {
+export interface LinkedSignalNode<S, M extends ComputationFn<S,unknown>,D extends ReturnType<M>> extends ReactiveNode {
   /**
    * Value of the source signal that was used to derive the computed value.
    */
@@ -53,7 +53,7 @@ export interface LinkedSignalNode<S, D> extends ReactiveNode {
   /**
    * The computation function which will produce a new value based on the source and, optionally - previous values.
    */
-  computation: ComputationFn<S, D>;
+  computation: M;
 
   equal: ValueEqualityFn<D>;
 }
@@ -62,9 +62,9 @@ export type LinkedSignalGetter<S, D> = (() => D) & {
   [SIGNAL]: LinkedSignalNode<S, D>;
 };
 
-export function createLinkedSignal<S, D>(
+export function createLinkedSignal<S, M extends ComputationFn<S,unknown>,D extends ReturnType<M>>(
   sourceFn: () => S,
-  computationFn: ComputationFn<S, D>,
+  computationFn: M,
   equalityFn?: ValueEqualityFn<D>,
 ): LinkedSignalGetter<S, D> {
   const node: LinkedSignalNode<S, D> = Object.create(LINKED_SIGNAL_NODE);
